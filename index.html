@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captivity Modding Hub</title>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-card: #1a1a20;
+            --text-main: #ececec;
+            --text-muted: #9aa0a6;
+            --accent: #8b5cf6; /* Violet */
+            --accent-glow: rgba(139, 92, 246, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --code-bg: #27272a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            background-image: radial-gradient(circle at 50% 0%, #2e2e3a 0%, var(--bg-dark) 60%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* --- File Selector (The Wizard) --- */
+        .selector-container {
+            display: grid;
+            /* Auto-fit allows 3 columns on desktop, stacks on mobile */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .selection-card {
+            background: var(--bg-card);
+            border: 1px solid #333;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .selection-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px -10px var(--accent-glow);
+        }
+
+        .selection-card.active {
+            border-color: var(--accent);
+            background: linear-gradient(145deg, var(--bg-card), #2a2a35);
+        }
+
+        .selection-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .selection-card h3 { margin: 10px 0; font-size: 1.2rem; }
+        .selection-card p { color: var(--text-muted); font-size: 0.9rem; margin: 0; }
+
+        /* --- Guide Sections --- */
+        .guide-section {
+            display: none; /* Hidden by default */
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .guide-section.visible { display: block; }
+
+        .step-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .step-badge {
+            background: var(--accent);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* --- Visual Folder Tree --- */
+        .folder-tree {
+            background: var(--code-bg);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            color: var(--text-muted);
+            margin: 15px 0;
+            border-left: 2px solid var(--accent);
+        }
+        
+        .tree-item { margin-bottom: 5px; }
+        .tree-highlight { color: var(--success); font-weight: bold; }
+        .tree-folder { color: #fbbf24; margin-right: 5px; }
+
+        /* --- Code & Copy --- */
+        .path-wrapper {
+            display: flex;
+            background: #111;
+            border-radius: 6px;
+            padding: 10px;
+            align-items: center;
+            border: 1px solid #333;
+            margin-top: 10px;
+        }
+
+        .path-text {
+            flex-grow: 1;
+            font-family: monospace;
+            color: var(--success);
+            overflow-x: auto;
+        }
+
+        .copy-btn {
+            background: #333;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover { background: var(--accent); }
+
+        /* --- FAQ Accordion --- */
+        details {
+            background: var(--bg-card);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        summary {
+            padding: 15px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        summary::after {
+            content: '\f078';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            transition: transform 0.2s;
+        }
+
+        details[open] summary::after { transform: rotate(180deg); }
+        details[open] summary { border-bottom: 1px solid #333; }
+
+        .faq-content { padding: 20px; color: var(--text-muted); line-height: 1.6; }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: var(--text-muted);
+        }
+
+        .discord-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #5865F2;
+            color: white;
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+        .discord-btn:hover { transform: scale(1.05); }
+
+        /* Mobile */
+        @media (max-width: 700px) {
+            .selector-container { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Captivity Modding Hub</h1>
+        <p class="subtitle">The definitive guide to installing mods without breaking your game.</p>
+    </header>
+
+    <!-- STEP 1: SELECTOR -->
+    <div class="selector-container">
+        <div class="selection-card" onclick="showGuide('assembly')" id="card-assembly">
+            <i class="fa-solid fa-gear"></i>
+            <h3>Assembly (.dll)</h3>
+            <p>Filename: <code>Assembly-CSharp.dll</code></p>
+        </div>
+        <div class="selection-card" onclick="showGuide('bepinex')" id="card-bepinex">
+            <i class="fa-solid fa-puzzle-piece"></i>
+            <h3>Plugin (.dll)</h3>
+            <p>Example: <code>GunGame.dll</code></p>
+        </div>
+        <div class="selection-card" onclick="showGuide('assets')" id="card-assets">
+            <i class="fa-solid fa-cube"></i>
+            <h3>Assets (.assets)</h3>
+            <p>Example: <code>sharedassets0.assets</code></p>
+        </div>
+    </div>
+
+    <!-- GUIDE A: ASSEMBLY -->
+    <div id="guide-assembly" class="guide-section">
+        <h2 style="color: var(--accent);">Installing Assembly Mod</h2>
+        
+        <div class="step-card">
+            <span class="step-badge">Step 1: Backup</span>
+            <p>This is destructive. You are replacing a core file. <strong style="color: var(--danger)">If you skip this, you may lose your game.</strong></p>
+            <ul>
+                <li>Go to the folder below.</li>
+                <li>Find <code>Assembly-CSharp.dll</code>.</li>
+                <li>Rename it to <code>Assembly-CSharp.dll.bak</code> or move it to your Desktop.</li>
+            </ul>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Step 2: Install</span>
+            <p>Drag your <strong>modded</strong> file into this location:</p>
+            
+            <div class="folder-tree">
+                <div class="tree-item"><i class="fa-solid fa-folder tree-folder"></i> Captivity v1.0.5b</div>
+                <div class="tree-item">&nbsp; └─ <i class="fa-solid fa-folder tree-folder"></i> Captivity_Data</div>
+                <div class="tree-item">&nbsp;&nbsp;&nbsp;&nbsp; └─ <i class="fa-solid fa-folder tree-folder"></i> Managed</div>
+                <div class="tree-item tree-highlight">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; └─ Assembly-CSharp.dll <span style="color:var(--text-muted); font-weight:normal"><- Place here</span></div>
+            </div>
+
+            <div class="path-wrapper">
+                <span class="path-text" id="path-assembly">Captivity v1.0.5b\Captivity_Data\Managed</span>
+                <button class="copy-btn" onclick="copyText('path-assembly')"><i class="fa-regular fa-copy"></i> Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIDE B: BEPINEX -->
+    <div id="guide-bepinex" class="guide-section">
+        <h2 style="color: var(--accent);">Installing BepInEx Plugin</h2>
+        
+        <div class="step-card">
+            <span class="step-badge">Step 1: Prerequisites</span>
+            <p>You need the mod loader framework.</p>
+            <a href="https://github.com/BepInEx/BepInEx/releases" target="_blank" style="color: var(--success); text-decoration: none; font-weight: bold; border-bottom: 2px solid var(--success);">
+                <i class="fa-solid fa-download"></i> Download BepInEx 5.x (x64)
+            </a>
+            <p style="font-size: 0.9em; margin-top: 10px;">Extract the zip into your main game folder (where <code>Captivity.exe</code> is). <strong>Run the game once</strong> to create the folders, then close it.</p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Step 2: Place Mod</span>
+            <p>Move your <code>.dll</code> file into the plugins folder:</p>
+            
+            <div class="folder-tree">
+                <div class="tree-item"><i class="fa-solid fa-folder tree-folder"></i> Captivity v1.0.5b</div>
+                <div class="tree-item">&nbsp; └─ <i class="fa-solid fa-folder tree-folder"></i> BepInEx</div>
+                <div class="tree-item">&nbsp;&nbsp;&nbsp;&nbsp; └─ <i class="fa-solid fa-folder tree-folder"></i> plugins</div>
+                <div class="tree-item tree-highlight">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; └─ YourMod.dll <span style="color:var(--text-muted); font-weight:normal"><- Place here</span></div>
+            </div>
+
+            <div class="path-wrapper">
+                <span class="path-text" id="path-bepinex">Captivity v1.0.5b\BepInEx\plugins</span>
+                <button class="copy-btn" onclick="copyText('path-bepinex')"><i class="fa-regular fa-copy"></i> Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIDE C: ASSETS -->
+    <div id="guide-assets" class="guide-section">
+        <h2 style="color: var(--accent);">Installing Assets</h2>
+        
+        <div class="step-card" style="border-left: 4px solid var(--warning);">
+            <div style="text-align: center; padding: 20px;">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--warning); margin-bottom: 20px;"></i>
+                <h3 style="margin-top: 0;">Guide Not Available</h3>
+                <p>Sharedassets files (<code>sharedassets0.assets</code>) modify game textures and models.</p>
+                <p><strong>This guide does not cover asset installation at this time.</strong></p>
+                <p style="font-size: 0.9em; color: var(--text-muted);">Please check the #modding channel or search online for applicable tutorials.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TROUBLESHOOTING / FAQ -->
+    <div style="margin-top: 50px;">
+        <h3><i class="fa-solid fa-screwdriver-wrench"></i> Troubleshooting & FAQ</h3>
+        
+        <details>
+            <summary>Game crashes immediately upon launch</summary>
+            <div class="faq-content">
+                <strong>For Assembly Mods:</strong> The version of the mod likely doesn't match your game version. Restore your backup <code>Assembly-CSharp.dll</code> and try again.<br><br>
+                <strong>For BepInEx:</strong> You may have downloaded the x86 version instead of x64, or put the files in the wrong folder. Check that <code>winhttp.dll</code> is in the same folder as <code>Captivity.exe</code>.
+            </div>
+        </details>
+
+        <details>
+            <summary>Mod loads, but nothing happens</summary>
+            <div class="faq-content">
+                Some BepInEx mods require the <strong>API Plugin</strong> dependency. Check the mod download page to see if you are missing a required file.
+            </div>
+        </details>
+
+        <details>
+            <summary>How do I uninstall?</summary>
+            <div class="faq-content">
+                <strong>BepInEx:</strong> Delete the specific <code>.dll</code> from the plugins folder.<br>
+                <strong>Assembly:</strong> Delete the modded file and rename your backup from <code>Assembly-CSharp.dll.bak</code> back to <code>Assembly-CSharp.dll</code>.
+            </div>
+        </details>
+    </div>
+
+    <footer>
+        <p>Still stuck? Join the community.</p>
+        <a href="https://discord.gg/G7EN5exFnC" class="discord-btn">
+            <i class="fa-brands fa-discord"></i> Join Discord
+        </a>
+        <p style="font-size: 0.8rem; margin-top: 20px; opacity: 0.5;">Not affiliated with Perveloper.</p>
+    </footer>
+
+</div>
+
+<script>
+    function showGuide(type) {
+        // Reset state
+        document.querySelectorAll('.guide-section').forEach(el => el.classList.remove('visible'));
+        document.querySelectorAll('.selection-card').forEach(el => el.classList.remove('active'));
+
+        // Activate selected
+        document.getElementById(`guide-${type}`).classList.add('visible');
+        document.getElementById(`card-${type}`).classList.add('active');
+
+        // Smooth scroll to guide
+        setTimeout(() => {
+            document.getElementById(`guide-${type}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    function copyText(elementId) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector(`button[onclick="copyText('${elementId}')"]`);
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            btn.style.background = 'var(--success)';
+            btn.style.color = '#000';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.style.background = '#333';
+                btn.style.color = 'white';
+            }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
