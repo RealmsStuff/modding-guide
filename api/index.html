@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X-Game Unified API Documentation</title>
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --sidebar-bg: #252526;
+            --text-color: #d4d4d4;
+            --accent-color: #569cd6;
+            --keyword-color: #c586c0;
+            --string-color: #ce9178;
+            --comment-color: #6a9955;
+            --method-color: #dcdcaa;
+            --border-color: #3e3e42;
+            --code-bg: #101010;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 40px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        h1 { font-size: 2.5em; margin-bottom: 10px; color: #fff; }
+        h2 { border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-top: 50px; color: #fff; }
+        h3 { color: var(--accent-color); margin-top: 30px; }
+        h4 { margin-top: 20px; color: #fff; font-size: 1.1em; }
+
+        .badge {
+            display: inline-block;
+            background: var(--accent-color);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .meta-info {
+            background-color: var(--sidebar-bg);
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+        }
+
+        ul, ol { margin-bottom: 20px; }
+        li { margin-bottom: 8px; }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background-color: rgba(255,255,255,0.1);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #ffbd7a;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: var(--text-color);
+            border: none;
+        }
+
+        /* Syntax Highlighting Simulators */
+        .kw { color: var(--keyword-color); } /* Keyword */
+        .str { color: var(--string-color); } /* String */
+        .com { color: var(--comment-color); } /* Comment */
+        .mth { color: var(--method-color); } /* Method */
+        .typ { color: #4ec9b0; } /* Type */
+
+        .api-card {
+            background-color: var(--sidebar-bg);
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #888;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>X-Game Unified API</h1>
+        <div class="meta-info">
+            <span class="badge">v3.2.0</span>
+            <strong>ID:</strong> com.modder.xgame.api &nbsp;|&nbsp; 
+            <strong>Framework:</strong> BepInEx 5.x / 6.x
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#user-manual" style="color: var(--accent-color);">User Manual (For Players)</a></li>
+            <li><a href="#dev-reference" style="color: var(--accent-color);">Developer Reference (For Modders)</a></li>
+        </ul>
+    </nav>
+
+    <!-- SECTION: USER MANUAL -->
+    <section id="user-manual">
+        <h2>1. User Manual</h2>
+        <p>This plugin serves as a central hub for modding functionality in "X-Game." It provides a unified user interface for various mods, preventing screen clutter and keybind conflicts.</p>
+
+        <h3>Controls</h3>
+        <ul>
+            <li><strong>Toggle Menu:</strong> Press <code>F1</code> to open or close the Modding Interface.</li>
+            <li><strong>Navigation:</strong> Click the tabs at the top of the window to switch between different mod settings.</li>
+            <li><strong>Interaction:</strong> While the menu is open, player input (movement/attacks) is disabled so you can use the mouse freely.</li>
+        </ul>
+
+        <h3>Built-in Features</h3>
+        <ul>
+            <li><strong>Plugins Tab:</strong> Displays a list of all BepInEx plugins currently loaded, including their version numbers. Useful for debugging or verifying installation.</li>
+        </ul>
+    </section>
+
+    <!-- SECTION: DEVELOPER REFERENCE -->
+    <section id="dev-reference">
+        <h2>2. Developer Reference</h2>
+        <p>This section is for modders who wish to utilize the <code>XGameAPI</code> to draw their own UI elements or access game data easily.</p>
+
+        <h3>Integration</h3>
+        <ol>
+            <li>Add <code>XGameAPI.dll</code> as a reference in your Visual Studio/C# project.</li>
+            <li>Add <code>using XGame.Modding;</code> to your script.</li>
+            <li>(Optional) Add <code>[BepInDependency("com.modder.xgame.api")]</code> to your plugin attribute to ensure correct load order.</li>
+        </ol>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+
+        <h3>UI System</h3>
+        <p>The API handles the Unity <code>OnGUI</code> rendering context. You do not need to create your own Windows or Rects.</p>
+
+        <div class="api-card">
+            <h4>RegisterTab(string tabName, Action drawingAction)</h4>
+            <p>Registers a new tab in the X-Game Modding Interface.</p>
+            <ul>
+                <li><strong>tabName:</strong> The title of the tab as it appears in the toolbar.</li>
+                <li><strong>drawingAction:</strong> A method (void) containing standard Unity <code>GUILayout</code> calls.</li>
+            </ul>
+        </div>
+
+        <strong>Usage Example:</strong>
+<pre><code><span class="kw">public void</span> <span class="mth">Awake</span>()
+{
+    XGameAPI.<span class="mth">RegisterTab</span>(<span class="str">"My Cheats"</span>, DrawCheatsUI);
+}
+
+<span class="kw">private void</span> <span class="mth">DrawCheatsUI</span>()
+{
+    GUILayout.<span class="mth">Label</span>(<span class="str">"God Mode Settings"</span>);
+    <span class="kw">if</span> (GUILayout.<span class="mth">Button</span>(<span class="str">"Full Heal"</span>))
+    {
+        <span class="com">// Heal logic here</span>
+    }
+}</code></pre>
+
+        <h3>Game Context Helpers</h3>
+        <p>Static helper methods to retrieve essential game instances safely. These wrap around <code>CommonReferences.Instance</code>.</p>
+
+        <table style="width:100%; text-align:left; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-color);">
+                    <th style="padding:10px;">Method</th>
+                    <th style="padding:10px;">Return Type</th>
+                    <th style="padding:10px;">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background-color: rgba(255,255,255,0.05);">
+                    <td style="padding:10px;"><code>GetPlayer()</code></td>
+                    <td style="padding:10px;">Player</td>
+                    <td style="padding:10px;">Returns the active player object.</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;"><code>GetPlayerController()</code></td>
+                    <td style="padding:10px;">PlayerController</td>
+                    <td style="padding:10px;">Returns the component responsible for input/movement.</td>
+                </tr>
+                <tr style="background-color: rgba(255,255,255,0.05);">
+                    <td style="padding:10px;"><code>GetInventory()</code></td>
+                    <td style="padding:10px;">Inventory</td>
+                    <td style="padding:10px;">Returns the current player's inventory.</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;"><code>GetCurrentStage()</code></td>
+                    <td style="padding:10px;">Stage</td>
+                    <td style="padding:10px;">Returns the current level or stage manager.</td>
+                </tr>
+                <tr style="background-color: rgba(255,255,255,0.05);">
+                    <td style="padding:10px;"><code>GetWaveManager()</code></td>
+                    <td style="padding:10px;">ManagerWave</td>
+                    <td style="padding:10px;">Returns the manager responsible for enemy spawning.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Reflection Utilities</h3>
+        <p>Helper methods to access or modify private fields in the game code without writing verbose Reflection logic.</p>
+
+        <div class="api-card">
+            <h4>SetPrivateField(object instance, string fieldName, object value)</h4>
+            <p>Sets the value of a private or protected field on a specific object instance.</p>
+        </div>
+
+        <div class="api-card">
+            <h4>GetPrivateField(object instance, string fieldName)</h4>
+            <p>Gets the value of a private or protected field. Returns <code>object</code> (must be cast).</p>
+        </div>
+
+        <h3>Full Implementation Example</h3>
+        <p>Here is how a third-party mod would look using this API.</p>
+
+<pre><code><span class="kw">using</span> BepInEx;
+<span class="kw">using</span> UnityEngine;
+<span class="kw">using</span> XGame.Modding; <span class="com">// Reference the API</span>
+
+<span class="kw">namespace</span> <span class="typ">MyCoolMod</span>
+{
+    [<span class="typ">BepInPlugin</span>(<span class="str">"com.example.godmode"</span>, <span class="str">"God Mode"</span>, <span class="str">"1.0.0"</span>)]
+    [<span class="typ">BepInDependency</span>(<span class="str">"com.modder.xgame.api"</span>)] <span class="com">// Ensure API loads first</span>
+    <span class="kw">public class</span> <span class="typ">GodModePlugin</span> : <span class="typ">BaseUnityPlugin</span>
+    {
+        <span class="kw">private bool</span> isGodMode = <span class="kw">false</span>;
+
+        <span class="kw">private void</span> <span class="mth">Start</span>()
+        {
+            <span class="com">// Register a custom tab in the F1 menu</span>
+            XGameAPI.<span class="mth">RegisterTab</span>(<span class="str">"God Mode"</span>, DrawUI);
+        }
+
+        <span class="kw">private void</span> <span class="mth">DrawUI</span>()
+        {
+            <span class="com">// This code runs inside the API's OnGUI Window</span>
+            isGodMode = GUILayout.<span class="mth">Toggle</span>(isGodMode, <span class="str">"Enable God Mode"</span>);
+            
+            <span class="kw">if</span> (GUILayout.<span class="mth">Button</span>(<span class="str">"Give 1000 Gold"</span>))
+            {
+                <span class="kw">var</span> inventory = XGameAPI.<span class="mth">GetInventory</span>();
+                <span class="kw">if</span> (inventory != <span class="kw">null</span>)
+                {
+                    <span class="com">// Access private field '_gold' via Reflection API</span>
+                    <span class="kw">int</span> currentGold = (<span class="kw">int</span>)XGameAPI.<span class="mth">GetPrivateField</span>(inventory, <span class="str">"_gold"</span>);
+                    XGameAPI.<span class="mth">SetPrivateField</span>(inventory, <span class="str">"_gold"</span>, currentGold + 1000);
+                }
+            }
+        }
+
+        <span class="kw">private void</span> <span class="mth">Update</span>()
+        {
+            <span class="kw">if</span> (isGodMode)
+            {
+                <span class="kw">var</span> player = XGameAPI.<span class="mth">GetPlayer</span>();
+                <span class="kw">if</span> (player != <span class="kw">null</span>)
+                {
+                    player.health = player.maxHealth;
+                }
+            }
+        }
+    }
+}</code></pre>
+
+    </section>
+
+    <footer>
+        &copy; 2025 X-Game Modding Community. Generated for API v3.2.0.
+    </footer>
+</div>
+
+</body>
+</html>
